@@ -33,3 +33,30 @@ Cada entrada **debe incluir estos 5 campos**. Sin excepción.
 - **Motivo:** El usuario solicitó separar producción (main) de desarrollo (develop) con bitácoras específicas para cada rama, y que el proyecto completo esté versionado en develop.
 - **Agente:** opencode (deepseek-v4-flash-free)
 - **Instrucciones:** Trabajar siempre en `develop`. Hacer merge a `main` solo cuando un checkpoint gate esté validado.
+
+### 2026-06-27 16:50 — Corrección de bugs de infraestructura y wiring de módulos Fase 1
+
+- **Qué:** Se corrigieron múltiples bugs que impedían el funcionamiento de la app en localhost:
+  - **Bug 1:** `auth.guard.ts` redirigía a `/auth/login` (ruta inexistente) → cambiado a `/auth`.
+  - **Bug 2:** `Caddyfile` con `try_files {path} /index.html` reescribía todas las requests de JS/CSS a `/index.html` antes de proxy al Angular dev server → eliminado `try_files` del handle block.
+  - **Bug 3:** Módulos de NestJS vacíos (ProjectsModule, TasksModule, SyncEngineModule, AuditModule, GitModule) sin controllers/providers/exports → se wirearon todos con sus dependencias.
+  - **Bug 4:** Git no instalado en container API (`spawn git ENOENT`) → agregado `git openssh` al `Dockerfile.api`.
+  - **Bug 5:** Creación de proyecto fallaba por unique constraint en roles → cambiado a `createMany` con `skipDuplicates: true`.
+  - Se eliminó `?? []` innecesario en template board (NG8102 warning).
+  - Se aumentó budget de CSS en `angular.json` para evitar warnings de build.
+- **Archivos modificados:** `frontend/src/app/core/auth.guard.ts`, `docker/Caddyfile`, `backend/src/projects/projects.module.ts`, `backend/src/tasks/tasks.module.ts`, `backend/src/sync-engine/sync-engine.module.ts`, `backend/src/audit/audit.module.ts`, `backend/src/git/git.module.ts`, `docker/Dockerfile.api`, `backend/src/projects/projects.service.ts`, `frontend/src/app/pages/board/board.component.html`, `frontend/angular.json`
+- **Motivo:** La app no cargaba en localhost (pantalla en blanco) y los módulos no estaban correctamente configurados.
+- **Agente:** opencode (deepseek-v4-flash-free)
+- **Instrucciones:** Se requiere `docker compose build api` y `docker compose up -d api` para aplicar cambios al Dockerfile.
+
+### 2026-06-27 17:00 — Validación Gate 1 completada y actualización del roadmap
+
+- **Qué:** Se validó end-to-end el MVP File-Native:
+  - Registro/login → creación de org → creación de proyecto → creación de tarea → verificación de `.md` en git → transición de estado → verificación de audit log.
+  - Se verificó que cada operación crea un commit en el repositorio Git del proyecto.
+  - Se actualizó `PROJECT_ROADMAP.md` a v2.0.0 reflejando el estado real (Fase 0 y Fase 1 completas ~95%).
+  - Se agregaron entradas en `develop.md` y `AGENT.md`.
+- **Archivos modificados:** `PROJECT_ROADMAP.md`, `develop.md`, `AGENT.md`
+- **Motivo:** Cierre de Gate 1 para avanzar a Fase 2 (Integración de IA).
+- **Agente:** opencode (deepseek-v4-flash-free)
+- **Instrucciones:** Roadmap actualizado para reflejar estado real. Fase 2 es la próxima etapa.

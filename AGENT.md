@@ -85,3 +85,19 @@
 - **Motivo:** Avance de la Fase 1 del roadmap para cumplir el gate del MVP: la tarjeta y el archivo `.md` son la misma cosa, con sincronización bidireccional, auditoría con identidad y tiempo real.
 - **Agente:** CommandCodeBot
 - **Agente:** opencode (deepseek-v4-flash-free)
+
+### 2026-06-27 16:50 — Corrección de bugs de infraestructura y wiring de módulos
+
+- **Qué:** Se corrigieron bugs críticos que impedían ver la app en localhost: auth guard redirigía a ruta inexistente, Caddyfile reescribía assets JS/CSS, módulos NestJS vacíos sin controllers/services, Git no instalado en contenedor API, y unique constraint en roles. Se wirearon todos los módulos (ProjectsModule, TasksModule, SyncEngineModule, AuditModule, GitModule) con sus dependencias correctas.
+- **Archivos modificados:** `frontend/src/app/core/auth.guard.ts`, `docker/Caddyfile`, `backend/src/**/*.module.ts`, `docker/Dockerfile.api`, `backend/src/projects/projects.service.ts`, `frontend/src/app/pages/board/board.component.html`, `frontend/angular.json`
+- **Motivo:** La app no cargaba en localhost (pantalla en blanco). Los módulos del backend estaban scaffolded pero no funcionales.
+- **Fecha y hora:** 2026-06-27T16:50
+- **Agente:** opencode (deepseek-v4-flash-free)
+
+### 2026-06-27 17:00 — Validación Gate 1, actualización de roadmap y commit
+
+- **Qué:** Se validó end-to-end el MVP: registro → org → proyecto → tarea → .md en git → transición → audit log. Se actualizó PROJECT_ROADMAP.md a v2.0.0. Se commitearon y pushearon todos los cambios a develop.
+- **Archivos modificados:** `PROJECT_ROADMAP.md`, `develop.md`, `AGENT.md`
+- **Motivo:** Cierre formal de Gate 1 para avanzar a Fase 2 (Integración de IA).
+- **Fecha y hora:** 2026-06-27T17:00
+- **Agente:** opencode (deepseek-v4-flash-free)

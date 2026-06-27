@@ -66,18 +66,17 @@ export class ProjectsService {
         })),
       });
 
-      for (const role of PROJECT_ROLES) {
-        await tx.role.create({
-          data: {
-            organizationId,
-            scope: RoleScope.PROJECT,
-            key: role.key,
-            name: role.name,
-            permissions: role.permissions,
-            isSystem: role.isSystem,
-          },
-        });
-      }
+      await tx.role.createMany({
+        data: PROJECT_ROLES.map((role) => ({
+          organizationId,
+          scope: RoleScope.PROJECT,
+          key: role.key,
+          name: role.name,
+          permissions: role.permissions,
+          isSystem: role.isSystem,
+        })),
+        skipDuplicates: true,
+      });
 
       return proj;
     });
