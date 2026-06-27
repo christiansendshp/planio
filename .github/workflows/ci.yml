@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop]
+
+jobs:
+  lint-test-build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: meld
+          POSTGRES_PASSWORD: meld_secret
+          POSTGRES_DB: meld
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # ─── Backend ───
+      - name: Backend - Install dependencies
+        working-directory: ./backend
+        run: npm ci
+
+      - name: Backend - Lint
+        working-directory: ./backend
+        run: npm run lint
+
+      - name: Backend - Generate Prisma client
+        working-directory: ./backend
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://meld:meld_secret@localhost:5432/meld
+
+      - name: Backend - Run migrations
+        working-directory: ./backend
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://meld:meld_secret@localhost:5432/meld
+
+      - name: Backend - Test
+        working-directory: ./backend
+        run: npm run test
+        env:
+          DATABASE_URL: postgresql://meld:meld_secret@localhost:5432/meld
+
+      - name: Backend - Build
+        working-directory: ./backend
+        run: npm run build
+
+      # ─── Frontend ───
+      - name: Frontend - Install dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Frontend - Build
+        working-directory: ./frontend
+        run: npm run build -- --configuration production
+
+      - name: Frontend - Test
+        working-directory: ./frontend
+        run: npm run test -- --no-watch --browsers=ChromeHeadless

@@ -1,0 +1,112 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: meld-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - frontend
+    networks:
+      - meld-net
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.api
+      target: development
+    container_name: meld-api
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - git_repos:/data/repos
+    environment:
+      DATABASE_URL: postgresql://meld:meld_secret@postgres:5432/meld
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - meld-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/Dockerfile.frontend
+      target: development
+    container_name: meld-frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - meld-net
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.api
+      target: development
+    container_name: meld-worker
+    restart: unless-stopped
+    command: npx ts-node -e "require('./src/main')" # Will be updated for actual workers
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - git_repos:/data/repos
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - meld-net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: meld-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: meld
+      POSTGRES_PASSWORD: meld_secret
+      POSTGRES_DB: meld
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meld"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - meld-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: meld-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - meld-net
+
+volumes:
+  pgdata:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  git_repos:
+
+networks:
+  meld-net:
+    driver: bridge

@@ -1,0 +1,33 @@
+# ---- Build Stage ----
+FROM node:22-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build -- --configuration production
+
+# ---- Development ----
+FROM node:22-alpine AS development
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 4200
+
+CMD ["npm", "run", "start", "--", "--host", "0.0.0.0", "--poll", "2000"]
+
+# ---- Production ----
+FROM caddy:2-alpine AS production
+
+COPY --from=build /app/dist/meld-front/browser /usr/share/caddy
+
+COPY docker/Caddyfile /etc/caddy/Caddyfile
+
+EXPOSE 80
