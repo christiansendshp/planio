@@ -1,0 +1,101 @@
+<div class="board-page">
+  <header>
+    <button class="back" (click)="back()">← Proyectos</button>
+    <h1>{{ project()?.name ?? 'Cargando…' }}</h1>
+  </header>
+
+  @if (loading()) {
+    <div class="loading">Cargando tablero…</div>
+  } @else {
+    <div class="board">
+      @for (col of columns(); track col.id) {
+        <div
+          class="column"
+          (dragover)="$event.preventDefault()"
+          (drop)="onDrop(col.key)"
+        >
+          <div class="column-header">
+            <h2>{{ col.label }}</h2>
+            <button class="add-btn" (click)="openCreate(col.key)">+</button>
+          </div>
+
+          <div class="column-body">
+            @for (task of tasksByColumn()[col.key]; track task.id) {
+              <div
+                class="card"
+                [class.dragging]="draggedKey === task.key"
+                draggable="true"
+                (dragstart)="onDragStart(task.key)"
+                (dragend)="onDragEnd()"
+                (click)="openEdit(task)"
+              >
+                <div class="card-key">{{ task.key }}</div>
+                <div class="card-title">{{ task.title }}</div>
+                <div class="card-meta">
+                  @if (task.priority) {
+                    <span class="badge priority-{{ task.priority | lowercase }}">{{ priorityLabel(task.priority) }}</span>
+                  }
+                  @for (tag of task.tags; track tag) {
+                    <span class="badge tag">{{ tag }}</span>
+                  }
+                </div>
+                @if (task.assigneeEmail) {
+                  <div class="card-assignee">{{ task.assigneeEmail }}</div>
+                }
+              </div>
+            } @empty {
+              <div class="empty-column">Soltar tarjetas aquí</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Modal: crear tarea -->
+@if (creating()) {
+  <div class="modal-overlay" (click)="creating.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Nueva tarea</h3>
+      <input [(ngModel)]="createTitle" placeholder="Título" (keyup.enter)="confirmCreate()" />
+      <div class="modal-actions">
+        <button class="ghost" (click)="creating.set(false)">Cancelar</button>
+        <button (click)="confirmCreate()">Crear</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: editar tarea -->
+@if (editing()) {
+  <div class="modal-overlay" (click)="editing.set(false)">
+    <div class="modal wide" (click)="$event.stopPropagation()">
+      <h3>{{ editingTask()?.key }}</h3>
+      <label>Título</label>
+      <input [(ngModel)]="editTitle" />
+
+      <label>Prioridad</label>
+      <select [(ngModel)]="editPriority">
+        <option value="">—</option>
+        <option value="must">Must</option>
+        <option value="should">Should</option>
+        <option value="could">Could</option>
+        <option value="wont">Won't</option>
+      </select>
+
+      <label>Tags (separados por coma)</label>
+      <input [(ngModel)]="editTags" />
+
+      <label>Descripción (Markdown)</label>
+      <textarea [(ngModel)]="editBody" rows="8"></textarea>
+
+      <div class="modal-actions">
+        <button class="danger" (click)="deleteTask()">Eliminar</button>
+        <div class="spacer"></div>
+        <button class="ghost" (click)="editing.set(false)">Cancelar</button>
+        <button (click)="confirmEdit()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}

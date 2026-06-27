@@ -1,0 +1,265 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.board-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #0f172a;
+  color: #fff;
+
+  h1 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .back {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #fff;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: #94a3b8;
+}
+
+.board {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.column {
+  flex: 0 0 280px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+
+  .column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+
+    h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .add-btn {
+      background: #e2e8f0;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      color: #475569;
+    }
+  }
+
+  .column-body {
+    padding: 0.5rem;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .empty-column {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    padding: 2rem 0.5rem;
+    border: 2px dashed #cbd5e1;
+    border-radius: 8px;
+  }
+}
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.75rem;
+  cursor: grab;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.15s, opacity 0.15s;
+
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  &.dragging {
+    opacity: 0.4;
+  }
+
+  .card-key {
+    font-size: 0.7rem;
+    font-family: monospace;
+    color: #94a3b8;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .card-assignee {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: #6366f1;
+  }
+}
+
+.badge {
+  font-size: 0.7rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  font-weight: 500;
+
+  &.tag {
+    background: #e0e7ff;
+    color: #4338ca;
+  }
+
+  &.priority-must {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+  &.priority-should {
+    background: #fef3c7;
+    color: #b45309;
+  }
+  &.priority-could {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  &.priority-wont {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &.wide {
+    max-width: 600px;
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    color: #0f172a;
+  }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #475569;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    outline: none;
+    font-family: inherit;
+
+    &:focus {
+      border-color: #6366f1;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    font-family: 'Consolas', 'Monaco', monospace;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 0.5rem;
+
+    .spacer {
+      flex: 1;
+    }
+  }
+
+  button {
+    background: #6366f1;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+
+    &.ghost {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    &.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+  }
+}

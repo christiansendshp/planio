@@ -59,3 +59,29 @@
 - **Archivos modificados:** `main.md` (nuevo en main), `develop.md` (nuevo en develop), `AGENT.md` (actualizado), todos los archivos del proyecto commitados a develop.
 - **Motivo:** El usuario solicitó separar producción (main) de desarrollo (develop) con bitácoras específicas para cada rama, y que el proyecto completo esté versionado en develop.
 - **Agente:** opencode (deepseek-v4-flash-free)
+
+### 2026-06-27 16:30 — Implementación de la Fase 1 (MVP File-Native) — backend y frontend
+
+- **Qué:** Se implementó el núcleo de la Fase 1 del roadmap (MVP file-native) sobre el scaffold existente.
+  - **Backend (NestJS):**
+    - `AuthModule`: registro/login con JWT (access + refresh), hashing bcryptjs, estrategia Passport-JWT, `JwtAuthGuard`, decorador `@CurrentUser`, RBAC con `PermissionsGuard` y 10 roles de proyecto según `PRODUCT_DEFINITION.md`.
+    - `OrganizationsModule`: CRUD de tenants, memberships, asignación automática del rol `org_admin` al creador.
+    - `ProjectsModule`: CRUD de proyectos, creación del `GitRepository`, columnas por defecto (`Análisis → Roadmap → Desarrollo → Testing → Productivo`), roles de proyecto sembrados.
+    - `GitModule` (`GitService`): init/commit/lectura de repos por proyecto con `simple-git`, listado de `.md`, historial.
+    - `SyncEngineModule`: `FrontmatterService` (parseo/serialización YAML con `gray-matter` validando el contrato de `DATA_MODEL.md`), `SyncEngineService` con sincronización bidireccional `.md` ⇄ PostgreSQL (UI→archivo→commit→índice y archivo→índice), transición de `status`, reindexado total desde Git.
+    - `TasksModule`: CRUD de tarjetas que materializa cada tarea como un archivo `.md` con frontmatter, auditoría de cada operación, notificaciones en tiempo real.
+    - `AuditModule`: `AuditService` que registra cada cambio con `actorType` (HUMAN/AGENT_MCP/AGENT_API/SYSTEM), `gitCommitHash`, diff y metadata; controlador para consultar historial por proyecto/tarea.
+    - `RealtimeModule`: WebSocket gateway (`@nestjs/platform-socket.io`) con autenticación JWT en el handshake, salas por proyecto, eventos `task:created/updated/moved/deleted`.
+  - **Frontend (Angular 18 standalone + Signals):**
+    - `AuthService`, `OrganizationsService`, `ProjectsService`, `TasksService`, `RealtimeService` (socket.io-client).
+    - Interceptor HTTP que adjunta el Bearer token y `authGuard` para rutas protegidas.
+    - Página de auth (login/register) con forms reactivos.
+    - Dashboard: lista de organizaciones y proyectos, crear org/proyecto, navegación al tablero.
+    - Canvas/Kanban: columnas configurables, drag-and-drop nativo, edición de tarjetas (título, prioridad MoSCoW, tags, cuerpo Markdown), creación/eliminación, actualización en tiempo real vía WebSocket.
+    - Lazy loading por ruta, estilos globales, design system limpio.
+  - **Dependencias agregadas:** backend: `bcryptjs`, `@nestjs/passport`, `passport-jwt`, `@nestjs/jwt`, `simple-git`, `gray-matter`, `@nestjs/platform-socket.io`, `socket.io`. Frontend: `@ngrx/store@18`, `@ngrx/effects@18`, `@ngrx/signals@18`, `socket.io-client`.
+  - **Build verificado:** `npm run build` exitoso en ambos proyectos (backend sin errores; frontend con warnings menores de presupuesto de CSS).
+- **Archivos modificados (nuevos):** `backend/src/auth/**`, `backend/src/organizations/**`, `backend/src/projects/**`, `backend/src/git/**`, `backend/src/sync-engine/**`, `backend/src/tasks/**`, `backend/src/audit/**`, `backend/src/realtime/**`, `backend/src/shared/rbac/**`, `backend/src/app.module.ts`. `frontend/src/app/models/**`, `frontend/src/app/core/**`, `frontend/src/app/services/**`, `frontend/src/app/pages/**`, `frontend/src/app/app.config.ts`, `frontend/src/app/app.routes.ts`, `frontend/src/app/app.component.*`, `frontend/src/styles.scss`.
+- **Motivo:** Avance de la Fase 1 del roadmap para cumplir el gate del MVP: la tarjeta y el archivo `.md` son la misma cosa, con sincronización bidireccional, auditoría con identidad y tiempo real.
+- **Agente:** CommandCodeBot
+- **Agente:** opencode (deepseek-v4-flash-free)

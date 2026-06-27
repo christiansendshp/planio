@@ -1,0 +1,66 @@
+<div class="dashboard">
+  <header>
+    <h1>MELD</h1>
+    <div class="user-area">
+      <span>{{ user?.displayName }}</span>
+      <button (click)="logout()">Salir</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Organizaciones</h2>
+        <button class="icon-btn" (click)="showCreateOrg.set(!showCreateOrg())">+</button>
+      </div>
+
+      @if (showCreateOrg()) {
+        <div class="create-form">
+          <input [(ngModel)]="newOrgName" placeholder="Nombre" />
+          <input [(ngModel)]="newOrgSlug" placeholder="slug" />
+          <button (click)="createOrg()">Crear</button>
+        </div>
+      }
+
+      <ul class="org-list">
+        @for (org of orgs(); track org.id) {
+          <li
+            [class.active]="selectedOrg()?.id === org.id"
+            (click)="selectOrg(org)"
+          >
+            {{ org.name }}
+          </li>
+        }
+      </ul>
+    </aside>
+
+    <main>
+      <div class="main-header">
+        <h2>{{ selectedOrg()?.name ?? 'Proyectos' }}</h2>
+        @if (selectedOrg()) {
+          <button (click)="showCreateProject.set(!showCreateProject())">Nuevo proyecto</button>
+        }
+      </div>
+
+      @if (showCreateProject()) {
+        <div class="create-form inline">
+          <input [(ngModel)]="newProjectName" placeholder="Nombre del proyecto" />
+          <input [(ngModel)]="newProjectSlug" placeholder="slug" />
+          <button (click)="createProject()">Crear</button>
+        </div>
+      }
+
+      <div class="projects-grid">
+        @for (project of projects(); track project.id) {
+          <div class="project-card" (click)="openProject(project)">
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.description || 'Sin descripción' }}</p>
+            <span class="slug">{{ project.slug }}</span>
+          </div>
+        } @empty {
+          <p class="empty">No hay proyectos. Creá el primero.</p>
+        }
+      </div>
+    </main>
+  </div>
+</div>

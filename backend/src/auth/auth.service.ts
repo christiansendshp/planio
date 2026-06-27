@@ -141,11 +141,11 @@ export class AuthService {
     const payload: JwtPayload = { sub: userId, email, isSuperadmin };
     const accessToken = this.jwt.sign(payload, {
       secret: this.accessSecret,
-      expiresIn: this.accessTtl,
+      expiresIn: this.accessTtl as any,
     });
     const refreshToken = this.jwt.sign(payload, {
       secret: this.refreshSecret,
-      expiresIn: this.refreshTtl,
+      expiresIn: this.refreshTtl as any,
     });
     return { accessToken, refreshToken, user: profile };
   }

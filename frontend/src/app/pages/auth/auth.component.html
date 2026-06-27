@@ -1,0 +1,37 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h1>MELD</h1>
+    <p class="subtitle">Planificación colaborativa file-native</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (mode() === 'register') {
+        <label>
+          Nombre
+          <input type="text" formControlName="displayName" placeholder="Tu nombre" />
+        </label>
+      }
+
+      <label>
+        Email
+        <input type="email" formControlName="email" placeholder="email@org.tech" autocomplete="email" />
+      </label>
+
+      <label>
+        Contraseña
+        <input type="password" formControlName="password" placeholder="••••••••" autocomplete="current-password" />
+      </label>
+
+      @if (error()) {
+        <div class="error">{{ error() }}</div>
+      }
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Cargando…' : (mode() === 'login' ? 'Ingresar' : 'Registrarme') }}
+      </button>
+    </form>
+
+    <button class="toggle" (click)="toggleMode()">
+      {{ mode() === 'login' ? '¿No tenés cuenta? Registrate' : '¿Ya tenés cuenta? Ingresá' }}
+    </button>
+  </div>
+</div>
