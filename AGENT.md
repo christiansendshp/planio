@@ -52,3 +52,10 @@
 - **Qué:** Se creó este archivo `AGENT.md` con reglas de uso y registro de cambios inicial.
 - **Motivo:** Solicitud explícita del usuario para que los agentes dejen trazabilidad de cada cambio realizado, con qué, motivo, fecha/hora y agente.
 - **Agente:** opencode (deepseek-v4-flash-free)
+
+### 2026-06-27 13:50 — Creación de ramas main y develop en GitHub
+
+- **Qué:** Se creó la rama `develop` desde `main` y se subió a GitHub. Se añadió `main.md` en `main` y `develop.md` en `develop` como bitácoras de cambios. Se commitearon todos los archivos del proyecto MELD a `develop` (backend, frontend, docker, prisma, etc.). Se actualizó `AGENT.md` para referenciar `develop.md`/`main.md`.
+- **Archivos modificados:** `main.md` (nuevo en main), `develop.md` (nuevo en develop), `AGENT.md` (actualizado), todos los archivos del proyecto commitados a develop.
+- **Motivo:** El usuario solicitó separar producción (main) de desarrollo (develop) con bitácoras específicas para cada rama, y que el proyecto completo esté versionado en develop.
+- **Agente:** opencode (deepseek-v4-flash-free)

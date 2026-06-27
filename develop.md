@@ -26,4 +26,10 @@ Cada entrada **debe incluir estos 5 campos**. Sin excepción.
 
 ## Bitácora
 
-*(Sin cambios registrados aún. Primer agente, iniciá la bitácora.)*
+### 2026-06-27 13:50 — Creación de ramas main y develop en GitHub
+
+- **Qué:** Se creó la rama `develop` desde `main` y se subió a GitHub. Se añadió `main.md` en `main` y `develop.md` en `develop` como bitácoras de cambios. Se commitearon todos los archivos del proyecto MELD a `develop` (backend, frontend, docker, prisma, etc.).
+- **Archivos modificados:** `develop.md`, `AGENT.md`, y todos los archivos del proyecto en el commit inicial a develop.
+- **Motivo:** El usuario solicitó separar producción (main) de desarrollo (develop) con bitácoras específicas para cada rama, y que el proyecto completo esté versionado en develop.
+- **Agente:** opencode (deepseek-v4-flash-free)
+- **Instrucciones:** Trabajar siempre en `develop`. Hacer merge a `main` solo cuando un checkpoint gate esté validado.
